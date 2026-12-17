@@ -1,0 +1,5 @@
+node_modules/**
+.manual_cache/**
+scripts/**
+test/**
+vocab/**

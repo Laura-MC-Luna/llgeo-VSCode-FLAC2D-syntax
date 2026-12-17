@@ -1,0 +1,302 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "FLAC / FISH",
+  "scopeName": "source.flac",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#fish-define"
+    },
+    {
+      "include": "#command"
+    },
+    {
+      "include": "#legacy-command"
+    },
+    {
+      "include": "#fish"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.semicolon.flac",
+      "match": ";.*$"
+    },
+    "continuation": {
+      "comment": "'...' or '&' at end of line continues a command onto the next line. The nested region keeps the enclosing command open across the newline.",
+      "begin": "(\\.\\.\\.|&)(?=\\s*(?:;.*)?$)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.separator.continuation.flac"
+        }
+      },
+      "end": "^",
+      "patterns": [
+        {
+          "include": "#comment"
+        }
+      ]
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.flac",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [
+            {
+              "name": "constant.character.escape.flac",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.flac",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [
+            {
+              "name": "constant.character.escape.flac",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.flac",
+      "match": "(?<![\\w.])(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][\\-+]?\\d+)?(?![\\w])"
+    },
+    "constant": {
+      "name": "constant.language.flac",
+      "match": "(?i)(?<![\\w\\-.@])(?:true|false|on|off|null)(?![\\w\\-])"
+    },
+    "inline-fish": {
+      "name": "meta.embedded.fish.flac",
+      "begin": "\\[",
+      "end": "\\]",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.flac"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.flac"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#fish-expression"
+        }
+      ]
+    },
+    "fish-define": {
+      "patterns": [
+        {
+          "comment": "fish define name(args) / fish operator name(args)",
+          "match": "(?i)^\\s*(fish\\s+(?:define|operator))\\s+([A-Za-z_][\\w]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.define.flac"
+            },
+            "2": {
+              "name": "entity.name.function.flac"
+            }
+          }
+        },
+        {
+          "comment": "FLAC 8: def name / define name",
+          "match": "(?i)^\\s*(def|define)\\s+([A-Za-z_][\\w]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.define.flac"
+            },
+            "2": {
+              "name": "entity.name.function.flac"
+            }
+          }
+        }
+      ]
+    },
+    "command": {
+      "name": "meta.command.flac",
+      "begin": "(?i)^\\s*((?:domain/cmd_domain\\s+(?:strain\\-rate|condition|tolerance|extent)|building\\-blocks\\s+(?:block\\s+make\\-hex\\-only|set\\s+arrest\\-triangle|edge\\s+ratio\\-isolate|set\\s+auto\\-tolerance|set\\s+automatic\\-zone|edge\\s+add\\-controls|face\\s+add\\-controls|set\\s+autotolerance|block\\s+multiplier|set\\s+validate\\-all|block\\s+snapon\\s+id|block\\s+transform|point\\s+snapon\\s+id|point\\s+transform|set\\s+break\\-angle|edge\\s+snapon\\s+id|edge\\s+transform|face\\s+snapon\\s+id|face\\s+transform|point\\s+move\\-to|set\\s+tolerance|block\\s+create|block\\s+delete|block\\s+export|block\\s+import|point\\s+delete|set\\s+geometry|block\\s+group|edge\\s+delete|edge\\s+factor|face\\s+delete|point\\s+drape|point\\s+group|point\\s+merge|block\\s+hide|block\\s+list|edge\\s+drape|edge\\s+group|edge\\s+ratio|face\\s+cycle|face\\s+drape|face\\s+group|point\\s+list|set\\s+create|set\\s+delete|set\\s+export|set\\s+import|set\\s+select|edge\\s+list|edge\\s+size|edge\\s+type|face\\s+list|block\\s+id|set\\s+list|edge\\s+id|face\\s+id)|structurehybrid\\s+(?:delete)|structure\\s+(?:link\\s+tolerance\\-contact|dynamic\\-safety\\-factor|scale\\-rotational\\-mass|link\\s+dynamic\\-damping|link\\s+slide\\-tolerance|link\\s+tolerance\\-slide|link\\s+tolerance\\-node|geogrid\\s+initialize|liner2d\\s+gap\\-factor|liner2d\\s+initialize|mechanical\\s+damping|node\\s+damping\\-local|hybrid\\s+initialize|node\\s+system\\-local|cable\\s+initialize|geogrid\\s+property|liner\\s+gap\\-factor|liner\\s+initialize|liner2d\\s+property|shell\\s+initialize|beam\\s+initialize|dynamic\\s+damping|geogrid\\s+history|geogrid\\s+recover|geometry\\-update|hybrid\\s+property|liner2d\\s+history|node\\s+initialize|pile\\s+initialize|cable\\s+property|geogrid\\s+cmodel|geogrid\\s+create|geogrid\\s+delete|geogrid\\s+import|geogrid\\s+refine|geogrid\\s+select|hybrid\\s+history|liner\\s+property|liner2d\\s+cmodel|liner2d\\s+create|liner2d\\s+delete|liner2d\\s+import|liner2d\\s+refine|liner2d\\s+select|shell\\s+property|beam\\s+property|cable\\s+history|geogrid\\s+apply|geogrid\\s+group|hybrid\\s+create|hybrid\\s+import|hybrid\\s+select|liner\\s+history|liner\\s+recover|liner2d\\s+apply|liner2d\\s+group|link\\s+property|pile\\s+property|safety\\-factor|shell\\s+history|shell\\s+recover|beam\\s+history|cable\\s+create|cable\\s+delete|cable\\s+import|cable\\s+refine|cable\\s+select|geogrid\\s+hide|geogrid\\s+list|hybrid\\s+apply|hybrid\\s+group|liner\\s+cmodel|liner\\s+create|liner\\s+delete|liner\\s+import|liner\\s+refine|liner\\s+select|liner2d\\s+hide|liner2d\\s+list|link\\s+history|node\\s+history|pile\\s+history|shell\\s+cmodel|shell\\s+create|shell\\s+delete|shell\\s+import|shell\\s+refine|shell\\s+select|beam\\s+cmodel|beam\\s+create|beam\\s+delete|beam\\s+import|beam\\s+refine|beam\\s+select|cable\\s+apply|cable\\s+group|hybrid\\s+hide|hybrid\\s+list|liner\\s+apply|liner\\s+group|link\\s+attach|link\\s+create|link\\s+delete|link\\s+select|node\\s+create|node\\s+delete|node\\s+select|pile\\s+cmodel|pile\\s+create|pile\\s+delete|pile\\s+import|pile\\s+refine|pile\\s+select|shell\\s+apply|shell\\s+group|beam\\s+apply|beam\\s+group|cable\\s+hide|cable\\s+list|liner\\s+hide|liner\\s+list|link\\s+group|link\\s+slide|mechanical|node\\s+apply|node\\s+group|pile\\s+apply|pile\\s+group|shell\\s+hide|shell\\s+list|beam\\s+hide|beam\\s+list|link\\s+hide|link\\s+list|node\\s+free|node\\s+hide|node\\s+join|node\\s+list|pile\\s+hide|pile\\s+list|node\\s+fix|dynamic|results|ratio|list)|fragment\\s+(?:group\\-isolated|groupisolated|deactivate|group\\-slot|groupslot|activate|register|compute|clear|list|map)|geometry\\s+(?:polygon\\s+create|polygon\\s+delete|polygon\\s+export|assign\\-groups|polygon\\s+extra|polygon\\s+group|edge\\s+create|edge\\s+delete|edge\\s+export|node\\s+create|node\\s+delete|node\\s+export|paint\\-extra|triangulate|edge\\s+extra|edge\\s+group|node\\s+extra|node\\s+group|tessellate|translate|generate|separate|move\\-to|results|delete|export|import|refine|rotate|select|copy|fill|list|set)|contact\\s+(?:create\\-on\\-overlap|apply\\-group|detection|activate|property|history|inhibit|persist|delete|method|extra|group|model|list|fix)|history\\s+(?:interval|results|delete|export|rename|label|purge|list)|program\\s+(?:automatic\\-model\\-save|floating\\-point\\-check|customer\\-title\\-1|customer\\-title\\-2|pagination|directory|echo\\-line|continue|log\\-file|playback|encrypt|license|threads|warning|notice|return|system|pause|call|echo|exit|list|load|mail|quit|stop|undo|log)|project\\s+(?:save\\-plugins|execute|restore|list|save|new)|sketch\\s+(?:segment\\s+zone\\-length\\-default|edge\\s+zone\\-length\\-default|segment\\-node\\s+transform|set\\s+automatic\\-validate|segment\\s+ratio\\-reverse|segment\\s+size\\-default|segment\\s+zone\\-length|segment\\-node\\s+create|segment\\-node\\s+delete|set\\s+update\\-polygons|edge\\s+ratio\\-isolate|edge\\s+ratio\\-reverse|mesh\\s+shape\\-quality|segment\\-node\\s+group|set\\s+automatic\\-zone|edge\\s+size\\-default|mesh\\s+optimization|path\\s+ends\\-paralle|path\\s+extrude\\-mode|section\\s+rectangle|segment\\-node\\s+list|block\\s+multiplier|edge\\s+zone\\-length|mesh\\s+quad\\-weight|mesh\\s+target\\-size|path\\s+continuous|point\\s+transform|section\\s+polygon|segment\\-node\\s+id|block\\s+position|mesh\\s+gradation|path\\s+translate|section\\s+circle|segment\\s+create|segment\\s+delete|segment\\s+clear|segment\\s+group|segment\\s+ratio|block\\s+create|block\\s+delete|edge\\s+combine|point\\s+create|point\\s+delete|segment\\s+list|segment\\s+size|set\\s+metadata|block\\s+group|edge\\s+create|edge\\s+delete|point\\s+group|block\\s+list|edge\\s+clear|edge\\s+group|edge\\s+ratio|mesh\\s+reset|path\\s+clear|point\\s+list|segment\\s+id|set\\s+create|set\\s+delete|set\\s+rename|set\\s+select|set\\s+system|edge\\s+list|edge\\s+size|mesh\\s+list|mesh\\s+mode|mesh\\s+type|set\\s+clear|block\\s+id|point\\s+id|set\\s+list|edge\\s+id)|group\\s+(?:create|rename|list|slot)|model\\s+(?:orientation\\-tracking|factor\\-of\\-safety|update\\-interval|deterministic|large\\-strain|simple\\-fluid|largestrain|mechanical|configure|precision|cluster|display|dynamic|gravity|history|restore|results|thermal|domain|energy|random|clean|creep|cycle|fluid|range|solve|title|calm|list|save|step|new)|table\\s+(?:position|results|delete|export|import|insert|clear|label|list|sort|add)|trace\\s+(?:interval|results|delete|export|purge|list|name)|cmat\\s+(?:proximity|default|modify|remove|apply|list|add)|data\\s+(?:scalar\\s+results|tensor\\s+results|vector\\s+results|label\\s+results|scalar\\s+create|scalar\\s+delete|scalar\\s+export|scalar\\s+import|tensor\\s+create|tensor\\s+delete|tensor\\s+export|tensor\\s+import|vector\\s+create|vector\\s+delete|vector\\s+export|vector\\s+import|label\\s+create|label\\s+delete|label\\s+modify|scalar\\s+group|tensor\\s+group|vector\\s+group|scalar\\s+list|tensor\\s+list|vector\\s+list|label\\s+list)|fish\\s+(?:automatic\\-create|boolean\\-convert|structure|callback|operator|history|define|result|debug|trace|list)|plot\\s+(?:background|print\\-size|title\\-job|current|outline|active|create|delete|export|legend|rename|update|clear|movie|title|copy|item|load|show|view)|zone\\s+(?:interface\\s+contact\\-tolerance|interface\\s+tolerance\\-contact|nodal\\-mixed\\-discretization|gridpoint\\s+force\\-reaction|face\\s+westergaard\\-remove|interface\\s+permeability|property\\-distribution|gridpoint\\s+initialize|initialize\\-stresses|interface\\s+effective|geometry\\-tolerance|face\\s+apply\\-remove|interface\\s+element|face\\s+westergaard|gridpoint\\s+create|gridpoint\\s+import|gridpoint\\s+system|interface\\s+create|geometry\\-update|gridpoint\\s+group|gridpoint\\s+merge|interface\\s+group|gridpoint\\s+free|gridpoint\\s+list|interface\\s+list|interface\\s+node|consolidation|geometry\\-test|gridpoint\\s+fix|apply\\-remove|face\\s+select|face\\s+apply|face\\s+group|initialize|mechanical|face\\s+hide|face\\s+list|face\\s+skin|create2d|generate|property|separate|validate|densify|dynamic|history|reflect|results|thermal|attach|cmodel|create|delete|export|import|select|apply|creep|fluid|group|ratio|relax|split|trace|water|copy|hide|list|vtk)))(?![\\w\\-])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.command.flac"
+        }
+      },
+      "end": "$",
+      "applyEndPatternLast": 1,
+      "patterns": [
+        {
+          "include": "#command-body"
+        }
+      ]
+    },
+    "legacy-command": {
+      "comment": "FLAC 8.1 commands, e.g. 'prop dens=2000', 'fix x i=1'",
+      "name": "meta.command.legacy.flac",
+      "begin": "(?i)^\\s*(ieboundary|interface|structure|continue|generate|playback|property|history|initial|restore|attach|config|rezone|scnlin|struct|system|unmark|window|apply|cycle|group|label|model|movie|pause|print|solve|struc|table|title|trace|track|water|call|conf|copy|echo|free|grid|help|hist|load|mark|plot|prop|quit|save|step|stop|fix|gen|gui|ini|int|new|opt|plo|pri|res|set)(?![\\w\\-])(?!\\s*[=(])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.command.legacy.flac"
+        }
+      },
+      "end": "$",
+      "applyEndPatternLast": 1,
+      "patterns": [
+        {
+          "include": "#continuation"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#inline-fish"
+        },
+        {
+          "name": "variable.parameter.keyword.flac",
+          "match": "(?i)[A-Za-z_][\\w]*(?=\\s*=)"
+        },
+        {
+          "include": "#constant"
+        },
+        {
+          "include": "#number"
+        }
+      ]
+    },
+    "command-body": {
+      "patterns": [
+        {
+          "include": "#continuation"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#inline-fish"
+        },
+        {
+          "name": "keyword.other.range.flac",
+          "match": "(?i)(?<![\\w\\-.@])range(?![\\w\\-])"
+        },
+        {
+          "name": "entity.name.type.model.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:hydration\\-drucker\\-prager|ubiquitous\\-anisotropic|cap\\-yield\\-simplified|mohr\\-coulomb\\-tension|softening\\-ubiquitous|modified\\-cam\\-clay|plastic\\-hardening|power\\-ubiquitous|strain\\-softening|ubiquitous\\-joint|columnar\\-basalt|soft\\-soil\\-creep|drucker\\-prager|hoek\\-brown\\-pac|burgers\\-mohr|double\\-yield|mohr\\-coulomb|wipp\\-drucker|anisotropic|orthotropic|hoek\\-brown|power\\-mohr|cap\\-yield|soft\\-soil|von\\-mises|wipp\\-salt|concrete|burgers|elastic|maxwell|norsand|p2psand|imass|power|swell|finn|null|wipp)(?![\\w\\-])"
+        },
+        {
+          "include": "#constant"
+        },
+        {
+          "name": "variable.parameter.property.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:coefficient\\-normally\\-consolidation|strain\\-volumetric\\-irrecoverable|strain\\-tensile\\-plastic\\-joint\\-i|stiffness\\-oedometer\\-reference|compression\\-length\\-reference|hydration\\-difference\\-minimum|strain\\-shear\\-plastic\\-joint\\-i|strain\\-tensile\\-plastic\\-joint|stress\\-deviatoric\\-equivalent|compression\\-energy\\-fracture|stress\\-confining\\-prescribed|strain\\-plastic\\-compression|strain\\-shear\\-plastic\\-joint|geological\\-strength\\-index|pressure\\-preconsolidation|specific\\-volume\\-reference|strain\\-volumetric\\-plastic|over\\-consolidation\\-ratio|plastic\\-hardening\\-volume|relative\\-density\\-initial|strain\\-tension\\-plastic\\-1|strain\\-tension\\-plastic\\-2|strain\\-tension\\-plastic\\-3|table\\-factor\\-degradation|tension\\-length\\-reference|dilatancy\\-ratio\\-minimum|plastic\\-hardening\\-shear|state\\-parameter\\-initial|stiffness\\-cap\\-hardening|strain\\-volumetric\\-total|tension\\-energy\\-fracture|normal\\-x\\-amplification|normal\\-y\\-amplification|normal\\-z\\-amplification|stiffness\\-50\\-reference|stiffness\\-ur\\-reference|strain\\-plastic\\-tension|strain\\-tensile\\-plastic|strain\\-tension\\-plastic|table\\-joint\\-cohesion\\-2|table\\-joint\\-cohesion\\-i|table\\-joint\\-dilation\\-2|table\\-joint\\-dilation\\-i|table\\-joint\\-friction\\-2|table\\-joint\\-friction\\-i|coefficient\\-dilatancy|pressure\\-effective\\-cy|state\\-parameter\\-image|stiffness\\-0\\-reference|strain\\-volume\\-plastic|stress\\-local\\-vertical|coefficient\\-bounding|compression\\-strength|creep\\-strain\\-primary|ratio\\-critical\\-state|strain\\-shear\\-plastic|stress\\-deviatoric\\-cy|stress\\-image\\-maximum|table\\-fabric\\-maximum|table\\-joint\\-cohesion|table\\-joint\\-dilation|table\\-joint\\-friction|compression\\-initial|creep\\-coefficient\\-i|creep\\-limit\\-ratio\\-i|creep\\-rate\\-critical|factor\\-dilation\\-law|flag\\-bilinear\\-joint|flag\\-initialization|flag\\-matrix\\-plastic|pressure\\-equivalent|rate\\-plastic\\-volume|table\\-amplification|table\\-factor\\-cyclic|table\\-joint\\-tension|creep\\-rate\\-primary|damage\\-compression|density\\-fractional|dilation\\-mobilized|factor\\-degradation|friction\\-mobilized|length\\-calibration|pressure\\-effective|pressure\\-reference|rate\\-plastic\\-shear|stiffness\\-normal\\-i|stress\\-1\\-effective|stress\\-2\\-effective|stress\\-3\\-effective|stress\\-reference\\-1|stress\\-reference\\-2|table\\-pressure\\-cap|activation\\-energy|constant\\-dilation|friction\\-critical|hydration\\-minimum|modulus\\-annealing|stiffness\\-shear\\-i|stress\\-deviatoric|stress\\-xx\\-initial|stress\\-xy\\-initial|stress\\-xz\\-initial|stress\\-yy\\-initial|stress\\-yz\\-initial|stress\\-zz\\-initial|tension\\-reference|viscosity\\-maxwell|cohesion\\-drucker|compaction\\-shear|creep\\-exponent\\-i|critical\\-state\\-1|critical\\-state\\-2|critical\\-state\\-3|dilation\\-drucker|factor\\-cyclic\\-a0|factor\\-cyclic\\-a1|factor\\-cyclic\\-a2|factor\\-dilatancy|flag\\-smallstrain|friction\\-drucker|index\\-elasticity|joint\\-cohesion\\-2|joint\\-cohesion\\-i|joint\\-dilation\\-2|joint\\-dilation\\-i|joint\\-friction\\-2|joint\\-friction\\-i|number\\-iteration|pressure\\-initial|relative\\-density|strain\\-3\\-plastic|strain\\-kelvin\\-xx|strain\\-kelvin\\-xy|strain\\-kelvin\\-xz|strain\\-kelvin\\-yy|strain\\-kelvin\\-yz|strain\\-kelvin\\-zz|table\\-cohesion\\-2|table\\-dilation\\-2|table\\-friction\\-2|table\\-multiplier|tension\\-recovery|tension\\-strength|viscosity\\-kelvin|compaction\\-bulk|dip\\-direction\\-i|factor\\-coupling|hardening\\-inner|index\\-softening|joint\\-tension\\-i|lambda\\-modified|modulus\\-plastic|pressure\\-cutoff|shear\\-reference|specific\\-volume|state\\-parameter|stress\\-swell\\-xx|stress\\-swell\\-xy|stress\\-swell\\-xz|stress\\-swell\\-yy|stress\\-swell\\-yz|stress\\-swell\\-zz|tension\\-initial|young\\-reference|bulk\\-reference|constant\\-alpha|damage\\-tension|exponent\\-shear|fabric\\-maximum|flag\\-effective|flag\\-evolution|joint\\-cohesion|joint\\-dilation|joint\\-friction|kappa\\-modified|number\\-latency|poisson\\-normal|ratio\\-critical|ratio\\-strength|strain\\-plastic|strength\\-yield|table\\-cohesion|table\\-dilation|table\\-friction|time\\-reference|void\\-reference|compression\\-d|density\\-final|dip\\-direction|exponent\\-bulk|factor\\-cyclic|failure\\-ratio|flag\\-bilinear|flag\\-dilation|joint\\-tension|number\\-cracks|poisson\\-plane|ratio\\-biaxial|ratio\\-reverse|shear\\-maximum|shear\\-maxwell|shear\\-minimum|table\\-tension|bulk\\-maximum|compaction\\-0|compaction\\-1|compaction\\-2|constant\\-a\\-1|constant\\-a\\-3|constant\\-c\\-1|constant\\-c\\-3|constant\\-gas|constant\\-m\\-1|constant\\-m\\-3|constant\\-sci|density\\-salt|elasticity\\-1|elasticity\\-2|elasticity\\-r|flag\\-brittle|number\\-count|number\\-start|pressure\\-cap|ratio\\-radius|shear\\-kelvin|shear\\-normal|stress\\-image|void\\-initial|void\\-maximum|void\\-minimum|young\\-normal|compression|constant\\-mb|constant\\-mi|count\\-swell|current\\-sci|disturbance|flag\\-switch|hardening\\-0|hardening\\-y|index\\-creep|rate\\-fabric|ratio\\-image|shear\\-final|temperature|young\\-plane|bulk\\-final|cohesion\\-2|constant\\-1|constant\\-2|constant\\-3|constant\\-4|constant\\-a|constant\\-b|constant\\-c|constant\\-d|constant\\-s|current\\-mb|dilation\\-2|exponent\\-1|exponent\\-2|factor\\-cut|flag\\-inner|flag\\-shear|flag\\-swell|friction\\-0|friction\\-2|multiplier|normal\\-x\\-i|normal\\-y\\-i|normal\\-z\\-i|poisson\\-12|poisson\\-13|poisson\\-23|angle\\-psr|current\\-a|current\\-s|strain\\-70|table\\-sci|tension\\-d|viscosity|cohesion|dilation|exponent|flag\\-cap|flag\\-fos|friction|normal\\-1|normal\\-2|normal\\-3|normal\\-x|normal\\-y|normal\\-z|rotation|shear\\-12|shear\\-13|shear\\-23|table\\-mb|poisson|space\\-i|table\\-a|table\\-s|tension|version|young\\-1|young\\-2|young\\-3|damage|lambda|n\\-1\\-60|normal|alpha|angle|dip\\-i|kappa|shear|young|beta|bulk|void|dip)(?![\\w\\-])"
+        },
+        {
+          "name": "variable.parameter.keyword.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:coupling\\-cohesion\\-shear\\-residual\\-2|coupling\\-cohesion\\-shear\\-residual|undrained\\-thermal\\-coefficient|coupling\\-displacement\\-normal|incremental\\-confinement\\-flag|coupling\\-displacement\\-shear|coupling\\-stiffness\\-normal\\-2|coupling\\-stiffness\\-shear\\-2|dip\\-direction\\-intermediate|displacement\\-zero\\-dilation|acceleration\\-rotational\\-x|acceleration\\-rotational\\-y|acceleration\\-rotational\\-z|coupling\\-cohesion\\-shear\\-2|coupling\\-friction\\-shear\\-2|coupling\\-stiffness\\-normal|displacement\\-rotational\\-x|displacement\\-rotational\\-y|displacement\\-rotational\\-z|hydraulic\\-conductivity\\-xx|hydraulic\\-conductivity\\-xy|hydraulic\\-conductivity\\-xz|hydraulic\\-conductivity\\-yy|hydraulic\\-conductivity\\-yz|hydraulic\\-conductivity\\-zz|bring\\-to\\-building\\-blocks|coupling\\-cohesion\\-normal|coupling\\-confining\\-table|coupling\\-friction\\-normal|coupling\\-stiffness\\-shear|cylindrical\\-intersection|hydration\\-drucker\\-prager|hydraulic\\-conductivity\\-1|hydraulic\\-conductivity\\-2|hydraulic\\-conductivity\\-3|joint\\-strain\\-compressive|acceleration\\-tangential|coupling\\-cohesion\\-shear|coupling\\-cohesion\\-table|coupling\\-confining\\-flag|coupling\\-friction\\-shear|coupling\\-friction\\-table|coupling\\-yield\\-normal\\-2|displacement\\-rotational|inverse\\-distance\\-weight|stress\\-normal\\-increment|block\\-strain\\-excavated|block\\-volume\\-excavated|contactmodelmechanical|coupling\\-stress\\-normal|direction\\-intermediate|hydraulic\\-conductivity|joint\\-strain\\-excavated|tensile\\-failure\\-strain|ubiquitous\\-anisotropic|zone\\-based\\-temperature|coupling\\-displacement|coupling\\-stress\\-shear|coupling\\-yield\\-normal|dip\\-direction\\-maximum|dip\\-direction\\-minimum|exclude\\-quadrilateral|plastic\\-stress\\-bounds|property\\-distribution|strength\\-stress\\-ratio|velocity\\-rotational\\-x|velocity\\-rotational\\-y|velocity\\-rotational\\-z|advection\\-conduction|artificial\\-viscosity|block\\-strain\\-plastic|cap\\-yield\\-simplified|characteristic\\-steps|coupling\\-confinement|coupling\\-yield\\-shear|cross\\-sectional\\-area|displacement\\-small\\-x|displacement\\-small\\-y|displacement\\-small\\-z|dowel\\-failure\\-strain|from\\-building\\-blocks|grout\\-cohesion\\-table|grout\\-friction\\-table|joint\\-strain\\-tensile|mohr\\-coulomb\\-tension|saturation\\-tolerance|softening\\-ubiquitous|acceleration\\-normal|acceleration\\-strike|coupling\\-gap\\-normal|displacement\\-normal|dowel\\-active\\-length|fastflow\\-relaxation|initialize\\-stresses|plastic\\-integration|principal\\-effective|reaction\\-tangential|shear\\-coefficient\\-y|shear\\-coefficient\\-z|strain\\-increment\\-xx|strain\\-increment\\-xy|strain\\-increment\\-xz|strain\\-increment\\-yy|strain\\-increment\\-yz|strain\\-increment\\-zz|stress\\-effective\\-xx|stress\\-effective\\-xy|stress\\-effective\\-xz|stress\\-effective\\-yy|stress\\-effective\\-yz|stress\\-effective\\-zz|stress\\-intermediate|tunnel\\-intersection|velocity\\-rotational|velocity\\-tangential|acceleration\\-local|counter\\-clock\\-wise|coupling\\-stiffness|deviation\\-gaussian|displacement\\-shear|displacement\\-small|fluid\\-biot\\-modulus|fluid\\-bulk\\-modulus|for\\-structure\\-type|grout\\-displacement|joint\\-strain\\-shear|tolerance\\-absolute|tolerance\\-relative|unbalanced\\-average|unbalanced\\-force\\-x|unbalanced\\-force\\-y|unbalanced\\-force\\-z|unbalanced\\-maximum|add\\-control\\-point|block\\-strain\\-fill|cohesion\\-residual|confinement\\-table|coupling\\-cohesion|coupling\\-friction|cycles\\-total\\-zone|cylindrical\\-shell|deviation\\-uniform|direction\\-maximum|direction\\-minimum|friction\\-residual|gradation\\-surface|integration\\-point|isothermal\\-planes|modified\\-cam\\-clay|plastic\\-hardening|reduction\\-minimum|shear\\-coefficient|stress\\-tangential|thermal\\-expansion|yield\\-compression|acceleration\\-dip|boundary\\-viscous|by\\-closed\\-volume|by\\-quadrilateral|component\\-number|degenerate\\-brick|dip\\-intermediate|factor\\-of\\-safety|force\\-reaction\\-x|force\\-reaction\\-y|force\\-reaction\\-z|gradation\\-volume|items\\-gridpoints|iterations\\-limit|localmomenton1\\-x|localmomenton1\\-y|localmomenton1\\-z|localmomenton2\\-x|localmomenton2\\-y|localmomenton2\\-z|lower\\-multiplier|model\\-mechanical|plastic\\-moment\\-y|plastic\\-moment\\-z|power\\-ubiquitous|property\\-thermal|quiet\\-tangential|shear\\-bond\\-ratio|stiffness\\-normal|strain\\-excavated|strain\\-increment|strain\\-softening|stress\\-effective|stress\\-principal|subspringnetwork|tension\\-residual|timestep\\-dynamic|torsion\\-constant|ubiquitous\\-joint|unbalanced\\-force|uniform\\-triangle|update\\-direction|upper\\-multiplier|use\\-hidden\\-zones|bi\\-cubic\\-spline|block\\-potential|columnar\\-basalt|coupling\\-normal|coupling\\-stress|dowel\\-stiffness|energy\\-adhesive|energy\\-boundary|energy\\-pbstrain|energy\\-rrstrain|euler\\-bernoulli|force\\-applied\\-x|force\\-applied\\-y|force\\-applied\\-z|from\\-topography|gridpoint\\-extra|grout\\-perimeter|grout\\-stiffness|key\\-information|merge\\-tolerance|new\\-side\\-origin|permeability\\-xx|permeability\\-xy|permeability\\-xz|permeability\\-yy|permeability\\-yz|permeability\\-zz|plastic\\-shear\\-y|plastic\\-shear\\-z|radial\\-cylinder|reaction\\-normal|reaction\\-strike|servo\\-increment|skip\\-assignment|slide\\-tolerance|soft\\-soil\\-creep|split\\-nonplanar|stiffness\\-shear|symmetry\\-planes|system\\-material|time\\-total\\-zone|to\\-geometry\\-set|tolerance\\-angle|tolerance\\-merge|velocity\\-normal|velocity\\-strike|acceleration\\-x|acceleration\\-y|acceleration\\-z|annular\\-sector|cohesion\\-table|combined\\-local|coupling\\-shear|coupling\\-yield|cross\\-diagonal|cycle\\-sequence|default\\-attach|displacement\\-x|displacement\\-y|displacement\\-z|drucker\\-prager|energy\\-dashpot|energy\\-kinetic|force\\-reaction|friction\\-table|gradient\\-limit|group\\-isolated|grout\\-cohesion|grout\\-friction|hoek\\-brown\\-pac|joint\\-friction|maximum\\-length|new\\-side\\-group|permeability\\-1|permeability\\-2|permeability\\-3|plastic\\-moment|plastic\\-stress|property\\-fluid|ramberg\\-osgood|reaction\\-local|scale\\-position|scale\\-pressure|strain\\-rate\\-xx|strain\\-rate\\-xy|strain\\-rate\\-xz|strain\\-rate\\-yy|strain\\-rate\\-yz|strain\\-rate\\-zz|stress\\-maximum|stress\\-minimum|system\\-surface|title\\-customer|to\\-gridpointid|total\\-released|velocity\\-limit|velocity\\-local|assign\\-groups|block\\-kinetic|boundary\\-load|bracket\\-limit|by\\-block\\-face|callback\\-list|control\\-point|cross\\-section|density\\-fluid|density\\-water|dip\\-direction|displacements|dowel\\-rupture|energy\\-rrslip|energy\\-strain|fluid\\-density|fluid\\-modulus|fluid\\-tension|force\\-applied|from\\-geometry|interval\\-time|magnification|model\\-thermal|pebble\\-pebble|pebble\\-rblock|perpendicular|plastic\\-shear|plastic\\-state|pore\\-pressure|quadrilateral|radial\\-tunnel|ratio\\-average|ratio\\-isolate|ratio\\-maximum|ratio\\-reverse|rblock\\-rblock|resultant\\-mxy|resultant\\-nxy|rockbolt\\-flag|safety\\-factor|shear\\-maximum|solver\\-direct|solver\\-jacobi|springnetwork|stress\\-bounds|stress\\-normal|stress\\-strike|total\\-measure|uniform\\-wedge|use\\-given\\-ids|yield\\-tension|zone\\-based\\-pp|acceleration|aspect\\-ratio|block\\-strain|bottom\\-right|burgers\\-mohr|by\\-connected|by\\-positions|by\\-zone\\-face|clear\\-attach|component\\-id|conductivity|connectivity|construction|cycles\\-super|cycles\\-total|depth\\-factor|displacement|double\\-yield|dowel\\-strain|element\\-type|geometry\\-set|grout\\-stress|intermediate|joint\\-strain|lineardipole|localforce\\-x|localforce\\-y|localforce\\-z|maximum\\-edge|memory\\-items|minimum\\-edge|mohr\\-coulomb|normal\\-yield|only\\-grouped|pebble\\-facet|permeability|perturbation|propertylist|quiet\\-normal|quiet\\-strike|radial\\-brick|radius\\-ratio|range\\-target|ratio\\-target|rblock\\-facet|reaction\\-dip|requirements|resultant\\-mx|resultant\\-my|resultant\\-nx|resultant\\-ny|resultant\\-qx|resultant\\-qy|show\\-message|size\\-surface|strain\\-total|stress\\-shear|system\\-local|target\\-range|temperatures|total\\-stored|unstructured|velocity\\-dip|wipp\\-drucker|anisotropic|axisymmetry|ball\\-pebble|ball\\-rblock|bonded\\-slip|bottom\\-left|break\\-angle|by\\-triangle|convergence|convex\\-hull|diagnostics|diffusivity|dip\\-maximum|dip\\-minimum|direction\\-x|direction\\-y|direction\\-z|dowel\\-force|dowel\\-yield|energy\\-body|energy\\-damp|energy\\-slip|force\\-axial|from\\-sketch|gridpointid|group\\-begin|information|inheritance|ipstress\\-xx|ipstress\\-xy|ipstress\\-yy|linearcbond|linearpbond|lower\\-bound|merge\\-nodes|model\\-fluid|momenton1\\-x|momenton1\\-y|momenton1\\-z|momenton2\\-x|momenton2\\-y|momenton2\\-z|named\\-range|no\\-edges\\-cp|normal\\-axis|normalforce|orthotropic|perspective|ratio\\-local|rectangular|sector\\-quad|servo\\-bound|shear\\-yield|sigmoidal\\-3|sigmoidal\\-4|size\\-volume|smoothjoint|source\\-node|strain\\-rate|temperature|tetrahedron|tunnel\\-quad|upper\\-bound|analytical|area\\-check|associated|attachment|ball\\-facet|block\\-zone|break\\-slot|by\\-nodeids|clip\\-front|clock\\-wise|components|conditions|convection|edge\\-limit|edgesindex|energylist|executable|face\\-group|fish\\-local|force\\-edge|force\\-node|free\\-field|from\\-edges|from\\-faces|group\\-both|group\\-slot|grout\\-slip|hexahedron|hoek\\-brown|hysteretic|ignorebond|interfaces|intrinsics|matrixflow|mechanical|methodlist|multi\\-step|multiplier|no\\-warning|nocompress|non\\-curved|octahedral|overburden|piece\\-slot|pile\\-yield|polynomial|position\\-x|position\\-y|position\\-z|postscript|power\\-mohr|projection|properties|ratio\\-flow|reaction\\-x|reaction\\-y|reaction\\-z|resolution|resultants|rotation\\-x|rotation\\-y|rotation\\-z|saturation|shearforce|solver\\-pcg|step\\-limit|stress\\-dip|structures|sweep\\-axis|tetrahedra|time\\-model|time\\-start|time\\-total|timoshenko|to\\-edgeids|tortuosity|unbalanced|velocities|velocity\\-x|velocity\\-y|velocity\\-z|volumetric|zone\\-extra|zone\\-joint|arrlinear|automatic|ball\\-ball|body\\-slot|by\\-points|callbacks|cap\\-yield|clear\\-map|clip\\-back|component|condition|copyright|cut\\-angle|damp\\-mass|dimension|direction|directory|discharge|effective|extension|extrusion|fish\\-call|fish\\-halt|fix\\-local|flatjoint|from\\-file|grid\\-file|gridpoint|group\\-end|guimodule|highorder|hydration|increment|interface|isometric|isotropic|landscape|magnitude|modellist|momenton1|momenton2|on\\-nodeid|perimeter|placement|principal|proximity|quiet\\-dip|reference|reverse\\-x|reverse\\-y|slot\\-skin|soft\\-soil|start\\-set|stiffness|stress\\-xx|stress\\-xy|stress\\-xz|stress\\-yy|stress\\-yz|stress\\-zz|structure|surface\\-x|thickness|time\\-real|to\\-faceid|tolerance|top\\-right|translate|view\\-info|von\\-mises|wipp\\-salt|adjusted|bilinear|by\\-edges|by\\-group|by\\-nodes|circular|codeinto|codeover|cohesion|combined|commands|compress|concrete|constant|contents|coupling|cylinder|datafile|delaunay|dilation|distance|distinct|dkt\\-csth|embedded|excavate|fastflow|filename|floating|follower|fraction|friction|function|geometry|gradient|implicit|internal|interval|ipstress|lineinto|lineover|location|metadata|moment\\-x|moment\\-y|moment\\-z|multiply|new\\-side|outwards|parallel|password|periodic|plotitem|polygons|polyline|porosity|position|preserve|property|quantity|rayleigh|reaction|readonly|register|rotation|rrlinear|security|segments|separate|settings|softbond|starting|strength|stresses|suppress|symmetry|timestep|top\\-left|triangle|truncate|use\\-size|velocity|view\\-dip|account|adummy1|average|azimuth|bracket|burgers|by\\-face|by\\-line|by\\-node|by\\-slot|by\\-zone|catalog|claimed|current|damping|default|density|destroy|dkt\\-cst|dynamic|elastic|element|exclude|extrude|feblock|force\\-x|force\\-y|force\\-z|geogrid|gravity|heading|history|hotetra|include|inwards|latency|leakage|matches|maximum|maxwell|minimum|minutes|move\\-to|network|norsand|p2psand|persist|plane\\-x|plane\\-y|plugins|point\\-1|point\\-2|point\\-3|polygon|process|profile|project|pyramid|quality|range\\-1|range\\-2|reflect|reverse|seconds|segment|spacing|subject|substep|summary|surface|symbols|tension|thermal|timeout|to\\-file|version|voronoi|abaqus|active|adummy|append|arrays|assign|attach|binary|bitmap|blocks|burger|by\\-arc|by\\-ray|center|circle|cmodel|codeto|create|custom|cutoff|cycles|delete|domain|energy|engine|export|extent|factor|fixity|flac3d|forces|format|global|groups|hardin|height|import|labels|layout|length|limits|linear|lineto|margin|memory|method|modify|module|moment|normal|number|offset|origin|plunge|points|prefix|radius|record|reduce|remove|rename|repeat|retain|rotate|scalar|sector|serial|series|server|simple|sketch|source|sphere|spline|states|status|strain|stress|string|system|target|tensor|to\\-set|u\\-axis|update|v\\-axis|vector|weight|zoneid|angle|ansys|apply|array|arrow|axial|basic|begin|block|break|brick|cable|clean|clear|clock|clone|creep|curve|cycle|decay|dowel|edges|email|end\\-1|end\\-2|event|extra|faces|files|fluid|force|group|grout|hertz|hours|imass|index|input|items|joint|label|liner|links|local|merge|midas|mixed|model|moi\\-y|moi\\-z|names|nodes|paper|plane|point|power|print|quiet|range|ratio|reset|right|rigid|scale|servo|shear|shell|slide|solve|split|stack|start|state|swell|table|total|trace|track|trend|value|water|wedge|yield|young|area|auto|axis|base|beam|biot|body|both|call|calm|code|cone|copy|csth|data|ddir|disk|edge|file|fill|finn|fish|flux|free|from|geom|grid|head|host|join|left|line|link|list|load|mass|mean|move|n\\-12|n\\-23|name|node|none|norm|null|only|pile|port|quad|ramp|roll|send|side|size|skin|skip|slot|snap|step|stop|tail|test|text|time|type|undo|vary|warn|well|wipp|zone|add|all|and|any|arc|bcc|box|cap|cfd|cst|csv|dip|dkt|dpi|dpm|dxf|end|eye|fix|gap|key|log|map|moi|new|off|pdf|run|set|stl|svg|web|at|by|cc|gp|id|or|to|vs|xx|xy|xz|yy|yz|zz|x|y|z)(?![\\w\\-])"
+        },
+        {
+          "include": "#number"
+        }
+      ]
+    },
+    "fish": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#inline-fish"
+        },
+        {
+          "include": "#fish-expression"
+        }
+      ]
+    },
+    "fish-expression": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#inline-fish"
+        },
+        {
+          "name": "keyword.control.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:end[\\-_](?:if|loop|case|section|command)|endcommand|endsection|continue|command|endcase|endloop|foreach|section|caseof|return|endif|while|case|else|exit|lock|loop|then|end|for|if)(?![\\w\\-])"
+        },
+        {
+          "name": "storage.type.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:structure|global|struct|local)(?![\\w\\-])"
+        },
+        {
+          "name": "support.function.fish.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:interface|structure|fragment|cluster|contact|dynamic|thermal|version|attach|domain|global|matrix|memory|sketch|socket|string|struct|system|tensor|array|block|creep|fluid|group|point|range|table|code|data|edge|face|file|geom|list|mail|math|mech|time|type|zone|dfn|map|sel|set|gp|io)\\.[A-Za-z_][\\w.\\-]*"
+        },
+        {
+          "name": "constant.language.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:true|false|null)(?![\\w\\-])"
+        },
+        {
+          "name": "support.function.fish.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:boolean|matrix|memory|string|tensor|vector|array|false|float|index|list|null|true|type|int|map)(?=\\s*\\()"
+        },
+        {
+          "name": "support.function.fish.legacy.flac",
+          "match": "(?i)(?<![\\w\\-.@])(?:mat_transpose|mat_inverse|et_plastic|ev_plastic|table_size|vol_strain|appgw_pnt|appth_pnt|do_update|e_plastic|nerr_fish|pre_parse|cf_creep|cf_therm|dy_state|dydt_gpi|dydt_gpj|inimodel|trac_pnt|v_ntherm|app_pnt|att_pnt|density|fstring|ieb_pnt|int_pnt|rez_exe|s_movie|str_pnt|tab_pnt|ten_flg|udm_pnt|unbflow|v_nmech|xnwflow|ynwflow|z_group|z_model|cf_axi|cf_dyn|cf_ext|cm_max|cparse|crtdel|crtime|degrad|dytdel|dytime|ev_tot|fc_arg|g2flow|gmsmul|gwtdel|gwtime|i_list|izones|jzones|s_echo|s_flow|s_mech|s_mess|sclose|sm_max|sratio|string|swrite|thtdel|thtime|vgpcnw|visrat|xforce|xtable|yforce|ytable|z_hyst|z_prop|zmsmul|atan2|cf_gw|cf_ps|clock|close|cycle|error|f2mod|flags|float|fos_f|ftens|gflow|grand|large|model|parse|poro2|s_3dd|s_dyn|s_imp|s_log|sopen|sread|ssi3d|ssr3d|table|tflow|udcoe|unbal|urand|v_ngw|vgpcw|wbiot|wbulk|write|xbody|xdens|xdisp|xflow|xgrav|ybody|ydisp|yflow|ygrav|acos|area|asin|atan|damp|disp|ex_n|fmem|fmod|ierr|imem|jerr|mode|nerr|nwgp|open|read|rsat|sqrt|step|temp|type|vgp0|vsxx|vsxy|vsyy|vszz|wk11|wk12|wk22|xacc|xcen|xvel|yacc|ycen|yvel|abs|and|cos|exp|fos|fsi|fsr|gpp|igp|int|jgp|k11|k12|k22|log|max|min|not|out|sat|sgn|sin|ssi|ssr|sxx|sxy|syy|szz|tan|vga|vsi|vsr|in|ln|or|pi|pp|x|y)(?=\\s*\\()"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#fish-operator"
+        },
+        {
+          "include": "#continuation"
+        }
+      ]
+    },
+    "fish-operator": {
+      "patterns": [
+        {
+          "name": "keyword.operator.member.flac",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.split.flac",
+          "match": "[+\\-*/]?=::|::"
+        },
+        {
+          "name": "keyword.operator.assignment.flac",
+          "match": "[+\\-*/]=|="
+        },
+        {
+          "name": "keyword.operator.comparison.flac",
+          "match": "==|#|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.flac",
+          "match": "(?i)&|\\||~|(?<![\\w\\-.@])(?:and|or|not)(?![\\w\\-])"
+        },
+        {
+          "name": "keyword.operator.arithmetic.flac",
+          "match": "//|[\\^/*%+\\-]"
+        }
+      ]
+    }
+  }
+}

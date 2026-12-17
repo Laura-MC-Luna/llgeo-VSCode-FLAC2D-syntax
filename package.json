@@ -1,0 +1,33 @@
+{
+  "name": "llgeo-flac2d-syntax",
+  "displayName": "FLAC2D / FISH Syntax (Itasca)",
+  "description": "Syntax highlighting for Itasca FLAC2D data files and FISH, built from the FLAC 9.0 manual.",
+  "version": "0.2.0",
+  "publisher": "llgeo",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/Laura-MC-Luna/llgeo-VSCode-FLAC2D-syntax" },
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "flac",
+        "aliases": ["FLAC / FISH", "flac"],
+        "extensions": [".f2dat", ".f2fis", ".f3dat", ".f3fis", ".fis", ".fish"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "flac", "scopeName": "source.flac", "path": "./syntaxes/flac.tmLanguage.json" }
+    ]
+  },
+  "scripts": {
+    "scrape": "python3 scripts/scrape_manual.py",
+    "build": "python3 scripts/build_grammar.py",
+    "test": "node test/test.js"
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}

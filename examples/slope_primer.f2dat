@@ -1,0 +1,77 @@
+; =====================================================================
+; FLAC2D 9.0 primer: a simple slope under gravity
+;   ;  starts a comment     ... or & at line end continues a command
+;   Commands are  NOUN VERB [OPTIONS] [MODIFIERS] [RANGE]
+;   e.g.  zone cmodel assign mohr-coulomb range group "clay"
+; =====================================================================
+model new                              ; clear the model
+model title "Slope primer"
+model large-strain off
+
+; ---------------------------------------------------------------------
+; 1. Grid: 40 x 20 quadrilateral zones over a 40 m x 20 m region
+; ---------------------------------------------------------------------
+zone create quadrilateral point 0 (0,0) point 1 (40,0) point 2 (0,20) ...
+    size 40 20
+zone delete range position-x 25 40 position-y 10 20   ; cut the slope
+zone face skin                        ; names boundaries West/East/Bottom/Top
+
+; ---------------------------------------------------------------------
+; 2. FISH: Itasca's scripting language (variables, functions, loops)
+; ---------------------------------------------------------------------
+fish define params
+    global rho = 1900.0               ; kg/m^3
+    global E   = 30.0e6               ; Pa
+    global nu  = 0.30
+    global K   = E / (3.0 * (1.0 - 2.0*nu))
+    global G   = E / (2.0 * (1.0 + nu))
+end
+[params]                              ; run the function (FISH fragment)
+
+; ---------------------------------------------------------------------
+; 3. Constitutive model + properties (FISH values go inside [ ])
+; ---------------------------------------------------------------------
+zone cmodel assign mohr-coulomb
+zone property density [rho] bulk [K] shear [G]
+zone property cohesion 10e3 friction 30 dilation 0 tension 0
+zone property cohesion [10e3*1.5] range position-y 15 20
+
+; ---------------------------------------------------------------------
+; 4. Boundary conditions and gravity
+; ---------------------------------------------------------------------
+zone face apply velocity-normal 0 range group "West" or "East"
+zone face apply velocity (0,0) range group "Bottom"
+model gravity 9.81
+
+; ---------------------------------------------------------------------
+; 5. Histories, solve, save
+; ---------------------------------------------------------------------
+model history mechanical unbalanced-maximum
+zone history displacement-y position (20,20)
+model solve ratio 1e-5
+model save "slope_initial"
+
+; ---------------------------------------------------------------------
+; 6. FISH control flow and intrinsics
+; ---------------------------------------------------------------------
+fish define max_settlement
+    local dmax = 0.0
+    loop foreach local gp gp.list
+        if gp.disp.y(gp) < dmax then
+            dmax = gp.disp.y(gp)
+        endif
+    endloop
+    io.out("max settlement = " + string(dmax))
+    max_settlement = dmax
+end
+[max_settlement]
+
+; Run FLAC2D commands from inside FISH with command ... endcommand
+fish define soften(factor)
+    global soft_c = 10e3 * factor     ; globals are visible to the commands
+    command
+        zone property cohesion [soft_c]
+        model solve
+    endcommand
+end
+[soften(0.8)]

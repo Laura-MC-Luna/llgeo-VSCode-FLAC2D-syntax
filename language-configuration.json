@@ -1,0 +1,78 @@
+{
+  "comments": {
+    "lineComment": ";"
+  },
+  "brackets": [
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "{",
+      "}"
+    ]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "{",
+      "close": "}"
+    },
+    {
+      "open": "\"",
+      "close": "\"",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    },
+    {
+      "open": "'",
+      "close": "'",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    }
+  ],
+  "surroundingPairs": [
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "\"",
+      "\""
+    ],
+    [
+      "'",
+      "'"
+    ]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(fish\\s+(define|operator)|def(ine)?\\b|loop\\b|if\\b|section\\b|caseof\\b|command\\b)",
+      "end": "^\\s*(end([-_]?(loop|if|section|case|command))?)\\b"
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(fish\\s+(define|operator)|def(ine)?|loop|if|else|section|caseof|case|command)\\b",
+    "decreaseIndentPattern": "^\\s*(end([-_]?(loop|if|section|case|command))?|else|case)\\b"
+  },
+  "wordPattern": "[A-Za-z_][A-Za-z0-9_\\-\\.]*"
+}

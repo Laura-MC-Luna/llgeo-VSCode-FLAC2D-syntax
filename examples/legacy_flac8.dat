@@ -1,0 +1,20 @@
+; FLAC 8 (legacy) syntax for comparison -- older tutorials look like this
+new
+title 'Legacy footing'
+grid 20 10
+model mohr
+prop dens=2000 bulk=1e8 shear=3e7 coh=1e4 fric=30
+fix x i=1
+fix x i=21
+fix x y j=1
+set grav=9.81
+def get_disp
+  get_disp = ydisp(11,11)
+  if get_disp < -0.01 then
+    xmsg = 'large settlement'
+  endif
+end
+hist unbal
+hist get_disp
+solve
+save legacy.sav

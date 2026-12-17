@@ -1,0 +1,3 @@
+node_modules/
+.manual_cache/
+*.vsix
